@@ -3,6 +3,7 @@ import { expect, it } from '@jest/globals'
 
 // this import path not is mocked, we're mocking on the native module boundary
 import * as RNDP from '@react-native-documents/picker'
+import { NativeDocumentPicker } from '../spec/NativeDocumentPicker'
 import { safeValidate } from '../validateTypes'
 
 describe('DocumentPicker mock should', () => {
@@ -50,6 +51,16 @@ describe('DocumentPicker mock should', () => {
         uri: 'file:///mock/uri/mockName.pdf',
       },
     ])
+  })
+
+  it('pass localOnly to the native directory picker', async () => {
+    await RNDP.pickDirectory({
+      requestLongTermAccess: false,
+      localOnly: true,
+    })
+    expect(NativeDocumentPicker.pickDirectory).toHaveBeenCalledWith(
+      expect.objectContaining({ localOnly: true }),
+    )
   })
   //.. todo can test more mock methods
 })

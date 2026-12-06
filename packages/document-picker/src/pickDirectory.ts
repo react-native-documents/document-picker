@@ -11,6 +11,12 @@ import { NativeDocumentPicker } from './spec/NativeDocumentPicker'
  */
 export type DirectoryPickerOptionsBase = {
   /**
+   * Android only - Whether to only allow picking folders that are stored locally on the device.
+   * Cloud and external folder providers, such as Google Drive, are excluded when this is `true`.
+   * Defaults to `false`.
+   * */
+  localOnly?: boolean
+  /**
    * iOS only - Controls how the picker is presented, e.g. on an iPad you may want to present it fullscreen. Defaults to `pageSheet`.
    * */
   presentationStyle?: PresentationStyle

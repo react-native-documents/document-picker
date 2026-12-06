@@ -143,16 +143,7 @@ class RNDocumentPickerModule(reactContext: ReactApplicationContext) :
     val options = PickOptions(opts)
     currentPickOptions = options
     try {
-      val intent =
-          Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                options.initialDirectoryUrl != null) {
-              putExtra(
-                  // TODO must be URI
-                  DocumentsContract.EXTRA_INITIAL_URI,
-                  options.initialDirectoryUrl)
-            }
-          }
+      val intent = options.getDirectoryIntent()
       // TODO option for extra task on stack?
       currentActivity.startActivityForResult(intent, PICK_DIR_REQUEST_CODE)
     } catch (e: ActivityNotFoundException) {
