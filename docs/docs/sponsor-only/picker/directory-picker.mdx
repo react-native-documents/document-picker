@@ -34,6 +34,23 @@ return (
 )
 ```
 
+### Local-only folders
+
+On Android, set `localOnly` to `true` to only allow folders that are stored locally on the device. Cloud and external document providers, such as Google Drive, are hidden.
+
+```tsx title="Selecting a local-only directory"
+import { pickDirectory } from '@react-native-documents/picker'
+
+const { uri } = await pickDirectory({
+  requestLongTermAccess: false,
+  localOnly: true,
+})
+```
+
+:::note
+`localOnly` is Android-only.
+:::
+
 ### How it works
 
 import Tabs from '@theme/Tabs'
@@ -42,6 +59,7 @@ import TabItem from '@theme/TabItem'
 <Tabs queryString="current-os" className="unique-tabs">
     <TabItem value="android" label="Android">
         Open mode uses [`Intent.ACTION_OPEN_DOCUMENT_TREE`](https://developer.android.com/reference/android/content/Intent#ACTION_OPEN_DOCUMENT_TREE) internally.
+        When `localOnly` is `true`, it adds [`Intent.EXTRA_LOCAL_ONLY`](https://developer.android.com/reference/android/content/Intent#EXTRA_LOCAL_ONLY).
 
     </TabItem>
     <TabItem value="ios" label="iOS">

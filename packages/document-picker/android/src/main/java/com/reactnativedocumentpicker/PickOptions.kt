@@ -71,6 +71,20 @@ data class PickOptions(
       putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple)
     }
   }
+
+  fun getDirectoryIntent(): Intent {
+    return Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+        initialDirectoryUrl != null
+      ) {
+        // TODO must be URI
+        putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialDirectoryUrl)
+      }
+      if (localOnly) {
+        putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+      }
+    }
+  }
 }
 
 fun readableArrayToStringArray(readableArray: ReadableArray): Array<String> {

@@ -608,7 +608,7 @@ Options for [pickDirectory](#pickdirectory).
 
 ### DirectoryPickerOptionsBase
 
-> **DirectoryPickerOptionsBase** = \{ `presentationStyle?`: [`PresentationStyle`](#presentationstyle-2); `transitionStyle?`: [`TransitionStyle`](#transitionstyle-2); \}
+> **DirectoryPickerOptionsBase** = \{ `localOnly?`: `boolean`; `presentationStyle?`: [`PresentationStyle`](#presentationstyle-2); `transitionStyle?`: [`TransitionStyle`](#transitionstyle-2); \}
 
 Base options object for the directory picker. They only slightly influence the appearance of the picker modal on iOS.
 You'd rarely use this type directly, but instead use [DirectoryPickerOptions](#directorypickeroptions)
@@ -616,6 +616,14 @@ You'd rarely use this type directly, but instead use [DirectoryPickerOptions](#d
 which extend this type
 
 #### Properties
+
+##### localOnly?
+
+> `optional` **localOnly**: `boolean`
+
+Android only - Whether to only allow picking folders that are stored locally on the device.
+Cloud and external folder providers, such as Google Drive, are excluded when this is `true`.
+Defaults to `false`.
 
 ##### presentationStyle?
 
