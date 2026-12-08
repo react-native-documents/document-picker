@@ -2,6 +2,7 @@ const OPERATION_CANCELED = 'OPERATION_CANCELED'
 const IN_PROGRESS = 'ASYNC_OP_IN_PROGRESS'
 const UNABLE_TO_OPEN_FILE_TYPE = 'UNABLE_TO_OPEN_FILE_TYPE'
 const NULL_PRESENTER = 'NULL_PRESENTER'
+const METADATA_READ_TIMEOUT = 'METADATA_READ_TIMEOUT'
 
 /**
  * Error codes that can be returned by the module, and are available on the `code` property of the error.
@@ -34,6 +35,7 @@ export const errorCodes = Object.freeze({
   IN_PROGRESS,
   UNABLE_TO_OPEN_FILE_TYPE,
   NULL_PRESENTER,
+  METADATA_READ_TIMEOUT,
 })
 
 type ErrorCodes = (typeof errorCodes)[keyof typeof errorCodes]

@@ -19,10 +19,12 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class RNDocumentPickerModule(reactContext: ReactApplicationContext) :
     NativeDocumentPickerSpec(reactContext) {
@@ -305,9 +307,26 @@ class RNDocumentPickerModule(reactContext: ReactApplicationContext) :
       try {
         val pickOptions = currentPickOptions
         require(pickOptions != null)
-        val results =
-            metadataGetter.processPickedFileUris(reactApplicationContext, uris, pickOptions)
-        promiseWrapper.resolve(results)
+        // The metadata query is a blocking binder call, and it ignores cancellation.
+        // Run it in a separate job and wait for it with a timeout.
+        val metadataRead = CompletableDeferred<ReadableArray>()
+        val metadataReader = fileCopyingCoroutine.launch {
+          try {
+            metadataRead.complete(
+                metadataGetter.processPickedFileUris(reactApplicationContext, uris, pickOptions))
+          } catch (e: Exception) {
+            metadataRead.completeExceptionally(e)
+          }
+        }
+        val results = withTimeoutOrNull(METADATA_READ_TIMEOUT_MS) { metadataRead.await() }
+        if (results == null) {
+          metadataReader.cancel()
+          promiseWrapper.reject(
+              E_METADATA_READ_TIMEOUT,
+              "Reading the metadata of the picked files did not finish in $METADATA_READ_TIMEOUT_MS ms")
+        } else {
+          promiseWrapper.resolve(results)
+        }
       } catch (e: Exception) {
         promiseWrapper.reject(e)
       }
@@ -326,5 +345,7 @@ class RNDocumentPickerModule(reactContext: ReactApplicationContext) :
     private const val UNABLE_TO_OPEN_FILE_TYPE = "UNABLE_TO_OPEN_FILE_TYPE"
     private const val E_OTHER_PRESENTING_ERROR = "OTHER_PRESENTING_ERROR"
     private const val E_INVALID_DATA_RETURNED = "INVALID_DATA_RETURNED"
+    private const val E_METADATA_READ_TIMEOUT = "METADATA_READ_TIMEOUT"
+    private const val METADATA_READ_TIMEOUT_MS = 30_000L
   }
 }
